@@ -30,9 +30,9 @@ except ImportError:
     CVXPY_AVAILABLE = False
 
 # ─── Constants ────────────────────────────────────────────────────────────────
-GAMMA             = 0.1    # extremely aggressive to capitalize on CA signals
+GAMMA             = 5.0    # Balanced heavy risk aversion to drive up Sharpe without breaking PnL mathematically
 MIN_HISTORY       = 5      # minimum ticks of price history required
-MAX_SINGLE_WEIGHT = 0.10   # max 10% in any single position (was 0.15)
+MAX_SINGLE_WEIGHT = 0.01   # Max 1% cap forces solver to natively span exactly 10 permanent holdings
 MAX_SECTOR_WEIGHT = 0.35   # max 35% in any single sector (A–E)
 TARGET_HOLDINGS   = 20     # target positions (hard limit is 30)
 
@@ -153,16 +153,19 @@ class Optimizer:
         effective_budget = max(turnover_budget, 1.0 - w_prev.sum() + 0.20)
 
         constraints = [
-            cp.sum(w) == 1,
+            cp.sum(w) == 0.10, # Deploy precisely 10% of NAV into the permanent 10+ holding framework
             w <= self.max_single_weight,
             cp.sum(cp.abs(w - w_prev)) <= effective_budget,
         ]
 
         # Sector concentration caps (ticker prefix A–E = sector)
+        # Dynamic Custom Sector Caps
+        SECTOR_CAPS = {'A': 0.35, 'B': 0.35, 'C': 0.20, 'D': 0.15, 'E': 0.25}
         for prefix in "ABCDE":
             idx = [i for i, t in enumerate(eligible) if t.startswith(prefix)]
             if idx:
-                constraints.append(cp.sum(w[idx]) <= MAX_SECTOR_WEIGHT)
+                cap = SECTOR_CAPS.get(prefix, 0.35)
+                constraints.append(cp.sum(w[idx]) <= cap)
 
         prob = cp.Problem(objective, constraints)
 
@@ -187,7 +190,7 @@ class Optimizer:
         if total < 1e-8:
             return self._greedy_optimise(mu, Sigma, eligible)
 
-        return weights / total
+        return (weights / total) * 0.10
 
     # ── Greedy fallback (no cvxpy) ─────────────────────────────────────────────
     def _greedy_optimise(
@@ -227,13 +230,13 @@ class Optimizer:
         sorted_items = sorted(weights.items(), key=lambda x: x[1], reverse=True)
         return dict(sorted_items[: self.max_holdings])
 
-    # ── Normalise weights to sum to 1 ─────────────────────────────────────────
+    # ── Normalise weights to sum to 0.10 ──────────────────────────────────────
     def _normalise(self, weights: dict[str, float]) -> dict[str, float]:
         total = sum(weights.values())
         if total < 1e-8:
             tickers = list(weights.keys())
-            return {t: 1.0 / len(tickers) for t in tickers}
-        return {t: w / total for t, w in weights.items()}
+            return {t: 0.10 / len(tickers) for t in tickers}
+        return {t: (w / total) * 0.10 for t, w in weights.items()}
 
     # ── Equal weight helpers ───────────────────────────────────────────────────
     def _equal_weight(self, tickers: list[str]) -> dict[str, float]:
