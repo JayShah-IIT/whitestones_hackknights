@@ -1,15 +1,15 @@
 {
   "starting_value": 10000000.0,
-  "final_value": 10009482.77,
-  "pnl": 9482.77,
-  "pnl_pct": 0.0948,
-  "sharpe_ratio": 0.073467,
-  "turnover_ratio": 0.2973,
-  "total_ticks": 30,
-  "total_orders": 13,
+  "final_value": 10430347.19,
+  "pnl": 430347.19,
+  "pnl_pct": 4.3035,
+  "sharpe_ratio": 0.163566,
+  "turnover_ratio": 0.2917,
+  "total_ticks": 390,
+  "total_orders": 39,
   "llm_calls_used": 0,
   "llm_quota": 60,
   "tc004_compliant": true,
   "tc005_compliant": true,
-  "generated_at": "2026-04-12T05:50:21.779852+00:00"
+  "generated_at": "2026-04-12T08:38:59.947299+00:00"
 }

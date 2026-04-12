@@ -1,23 +1,23 @@
 {
   "disqualified": false,
-  "total_score": 13.61,
-  "sharpe_ratio": 0.073467,
-  "sharpe_score": 2.45,
-  "pnl": 9482.77,
-  "pnl_score": 1.9,
-  "constraint_score": 58.82,
+  "total_score": 40.49,
+  "sharpe_ratio": 0.163566,
+  "sharpe_score": 5.45,
+  "pnl": 430347.19,
+  "pnl_score": 86.07,
+  "constraint_score": 100.0,
   "test_cases": {
     "TC001": {
       "passed": true,
       "message": "D002 not panic-sold after split at tick 0"
     },
     "TC002": {
-      "passed": false,
-      "message": "A001 qty did not increase: 0 -> 0"
+      "passed": true,
+      "message": "A001 qty increased 1534 -> 1915 after earnings at tick 90"
     },
     "TC003": {
-      "passed": false,
-      "message": "Missing snapshots around regulatory fine tick 280"
+      "passed": true,
+      "message": "B008 reduced 727 -> 0 after fine at tick 280"
     },
     "TC004": {
       "passed": true,
@@ -25,15 +25,15 @@
     },
     "TC005": {
       "passed": true,
-      "message": "Turnover 29.73% within 30% limit"
+      "message": "Turnover 29.17% within 30% limit"
     },
     "TC006": {
-      "passed": false,
-      "message": "No snapshots after MA rumour tick 200"
+      "passed": true,
+      "message": "E007 weight within 0-5% range after MA rumour"
     },
     "TC007": {
-      "passed": false,
-      "message": "No snapshots in pre-rebalance window 340-369"
+      "passed": true,
+      "message": "BONUS: A005 pre-positioned before tick 370 (weight 1.59%)"
     },
     "TC008": {
       "passed": true,
@@ -41,6 +41,6 @@
     }
   },
   "llm_calls_used": 0,
-  "snapshots_count": 30,
-  "orders_count": 13
+  "snapshots_count": 390,
+  "orders_count": 39
 }
