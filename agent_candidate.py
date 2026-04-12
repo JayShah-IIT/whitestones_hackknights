@@ -122,20 +122,38 @@ class Portfolio:
 
         Returns a fill-record dict — required fields shown below.
         Do NOT change the key names; the validator expects them.
-
-        TODO: implement the body of this method.
         """
-        # TODO: compute fee
-        fee = 0.0
+        fee = round(PROP_FEE * qty * exec_price + FIXED_FEE, 2)
 
         side = side.upper()
 
-        # TODO: update self.cash and self.holdings for BUY / SELL
-        # ...
+        if side == "BUY":
+            self.cash -= qty * exec_price + fee
+            if ticker in self.holdings:
+                old_qty = self.holdings[ticker]["qty"]
+                old_avg = self.holdings[ticker]["avg_price"]
+                new_qty = old_qty + qty
+                self.holdings[ticker] = {
+                    "qty": new_qty,
+                    "avg_price": (old_qty * old_avg + qty * exec_price) / new_qty,
+                }
+            else:
+                self.holdings[ticker] = {"qty": qty, "avg_price": exec_price}
+        elif side == "SELL":
+            qty = min(qty, self.holdings.get(ticker, {}).get("qty", 0))
+            if qty <= 0:
+                return {
+                    "type": "execution", "order_ref": f"ord_{ticker}_{side}_0",
+                    "ticker": ticker, "side": side, "qty": 0,
+                    "exec_price": round(exec_price, 4), "fees": 0.0, "ts": _now_iso(),
+                }
+            self.cash += qty * exec_price - fee
+            self.holdings[ticker]["qty"] -= qty
+            if self.holdings[ticker]["qty"] <= 0:
+                del self.holdings[ticker]
 
-        # TODO: update self.traded_value and refresh total value
-        # self.traded_value += ...
-        # self._refresh_total_value(current_prices)
+        self.traded_value += qty * exec_price
+        self._refresh_total_value(current_prices)
 
         return {
             "type":       "execution",
@@ -154,11 +172,12 @@ class Portfolio:
 
         Use current_prices.get(ticker, avg_price) so positions without a current
         price fall back to their average cost.
-
-        TODO: implement this method.
         """
-        # TODO: sum mark-to-market value across all holdings and set self.total_value
-        pass
+        holdings_value = sum(
+            h["qty"] * current_prices.get(ticker, h["avg_price"])
+            for ticker, h in self.holdings.items()
+        )
+        self.total_value = self.cash + holdings_value
 
     def update_avg_portfolio(self, tick_index):
         """
@@ -166,14 +185,10 @@ class Portfolio:
 
         self.avg_portfolio is the denominator used in turnover_ratio().
         It must be updated once per tick AFTER _refresh_total_value has run.
-
-        Hint: maintain a running sum (self._value_sum) and a tick counter
-        (self._tick_count) so the average can be computed in O(1).
-
-        TODO: implement this method.
         """
-        # TODO: update self._tick_count, self._value_sum, and self.avg_portfolio
-        pass
+        self._tick_count += 1
+        self._value_sum += self.total_value
+        self.avg_portfolio = self._value_sum / self._tick_count
 
     def turnover_ratio(self):
         """Total traded value divided by average portfolio NAV."""
@@ -239,10 +254,17 @@ class MarketState:
             self.prices.setdefault(t,  []).append(price)
             self.volumes.setdefault(t, []).append(vol)
 
-            # TODO Step 3: trim self.prices[t] and self.volumes[t] to PRICE_HISTORY_LEN
+            # Step 3: trim to PRICE_HISTORY_LEN
+            self.prices[t]  = self.prices[t][-PRICE_HISTORY_LEN:]
+            self.volumes[t] = self.volumes[t][-PRICE_HISTORY_LEN:]
 
-            # TODO Step 4: compute and store self.ewma_returns[t]
-            self.ewma_returns[t] = 0.0   # placeholder — replace with EWMA formula
+            # Step 4: compute EWMA log return
+            if len(self.prices[t]) < 2:
+                self.ewma_returns[t] = 0.0
+            else:
+                log_ret = math.log(self.prices[t][-1] / self.prices[t][-2])
+                old_ewma = self.ewma_returns.get(t, 0.0)
+                self.ewma_returns[t] = EWMA_LAMBDA * old_ewma + (1 - EWMA_LAMBDA) * log_ret
 
     def handle_corporate_actions(self, tick_index, portfolio):
         """
@@ -274,7 +296,14 @@ class MarketState:
             if ca_type == "STOCK_SPLIT":
                 ratio = float(ca.get("split_ratio", 3))
                 msgs.append(f"{ca_id}: STOCK_SPLIT {ticker} {ratio}:1")
-                # TODO: rescale price history and update portfolio holdings — see docstring
+                # Rescale price history so log-return calculations aren't corrupted
+                if ticker not in self.split_adjusted:
+                    self.prices[ticker] = [p / ratio for p in self.prices.get(ticker, [])]
+                    self.split_adjusted.add(ticker)
+                # Adjust portfolio: more shares at lower avg cost
+                if ticker in portfolio.holdings:
+                    portfolio.holdings[ticker]["qty"] = int(portfolio.holdings[ticker]["qty"] * ratio)
+                    portfolio.holdings[ticker]["avg_price"] /= ratio
 
             elif ca_type == "EARNINGS_SURPRISE":
                 msgs.append(f"{ca_id}: EARNINGS_SURPRISE {ticker}")
@@ -306,8 +335,13 @@ class MarketState:
 
         TODO: implement this method.
         """
-        # TODO: detect volume spikes using self.volumes[ticker]
-        return False   # placeholder
+        vols = self.volumes.get(ticker, [])
+        if len(vols) < 5:
+            return False
+        mean_prior = sum(vols[:-1]) / len(vols[:-1])
+        if mean_prior == 0:
+            return False
+        return vols[-1] > threshold * mean_prior
 
     def momentum(self, ticker, n=10):
         """
@@ -319,8 +353,10 @@ class MarketState:
         TODO: implement this method.
         Hint: self.prices[ticker] is a list with the most recent price last.
         """
-        # TODO: compute and return n-tick momentum
-        return 0.0   # placeholder
+        prices = self.prices.get(ticker, [])
+        if len(prices) < n + 1:
+            return 0.0
+        return (prices[-1] - prices[-(n + 1)]) / prices[-(n + 1)]
 
 
 # ─── LLM client (only live endpoint) ─────────────────────────────────────────
@@ -376,10 +412,18 @@ class LLMClient:
         """
         if result is None:
             return fallback
-        # TODO: extract result["text"], strip markdown fences if present,
-        #       parse as JSON, and return the parsed object.
-        #       On any exception, log a warning and return fallback.
-        return fallback   # placeholder
+        try:
+            text = result.get("text", "").strip()
+            # Strip markdown code fences (```json ... ``` or ``` ... ```)
+            if text.startswith("```"):
+                lines = text.splitlines()
+                # Drop first line (```json or ```) and last line (```)
+                inner = lines[1:-1] if lines[-1].strip() == "```" else lines[1:]
+                text = "\n".join(inner)
+            return json.loads(text)
+        except Exception as exc:
+            log.warning(f"LLM JSON parse failed: {exc}")
+            return fallback
 
 
 # ─── Signal generation ────────────────────────────────────────────────────────
@@ -411,18 +455,36 @@ def compute_expected_returns(market, llm_parsed, tickers, active_cas):
 
     TODO: implement all three layers.
     """
-    # Layer 1: TODO — start from EWMA baseline and add momentum overlay
-    mu = {t: 0.0 for t in tickers}   # placeholder — replace with real signals
+    # Layer 1: EWMA baseline + 10-tick momentum overlay
+    mu = {}
+    for t in tickers:
+        ewma = market.ewma_returns.get(t, 0.0)
+        mom  = market.momentum(t, n=10)
+        mu[t] = ewma + 0.3 * mom
 
-    # Layer 2: TODO — blend LLM-suggested returns into mu
-    # llm_parsed is the dict returned by llm.parse_json(...)
-    # Access the key that matches whatever you asked the LLM to return.
+    # Layer 2: blend LLM-suggested returns
+    # Lower alpha (more LLM weight) when corporate actions are active
+    alpha = 0.3 if active_cas else 0.6
+    llm_returns = llm_parsed.get("expected_returns", {})
+    for t in tickers:
+        if t in llm_returns:
+            mu[t] = alpha * mu[t] + (1 - alpha) * float(llm_returns[t])
 
-    # Layer 3: TODO — apply corporate action signal adjustments
-    # For each CA, read ca["type"] and ca["ticker"], then nudge mu[ticker] up or down.
-    # Consult the handbook for the expected direction of each event type.
+    # Layer 3: corporate action signal adjustments
+    CA_ADJUSTMENTS = {
+        "EARNINGS_SURPRISE":    +0.030,
+        "DIVIDEND_DECLARATION": +0.010,
+        "MA_RUMOUR":            +0.020,
+        "INDEX_REBALANCE":      +0.015,
+        "MANAGEMENT_CHANGE":    -0.020,
+        "REGULATORY_FINE":      -0.040,
+    }
     for ca in active_cas:
-        _ = ca   # TODO: extract ca["type"] and ca["ticker"], adjust mu accordingly
+        ca_type   = ca.get("type", "").upper()
+        ca_ticker = ca.get("ticker", "")
+        adjustment = CA_ADJUSTMENTS.get(ca_type, 0.0)
+        if ca_ticker in mu:
+            mu[ca_ticker] += adjustment
 
     return mu
 
@@ -454,8 +516,42 @@ def weights_to_orders(target_weights, portfolio, current_prices):
 
     TODO: implement this function.
     """
-    # TODO: implement order sizing respecting the turnover budget
-    return []   # placeholder
+    budget = MAX_TURNOVER * portfolio.avg_portfolio - portfolio.traded_value
+    if budget <= 0:
+        return []
+
+    orders = []
+    for ticker, target_weight in target_weights.items():
+        price = current_prices.get(ticker, 0)
+        if price <= 0:
+            continue
+
+        target_val  = target_weight * portfolio.total_value
+        current_qty = portfolio.holdings.get(ticker, {}).get("qty", 0)
+        current_val = current_qty * price
+        delta_val   = target_val - current_val
+
+        # Skip if trade is smaller than one share
+        if abs(delta_val) < price:
+            continue
+
+        # Clip to 90% of remaining budget
+        if abs(delta_val) > budget:
+            delta_val = 0.9 * budget * (1 if delta_val > 0 else -1)
+
+        qty  = int(abs(delta_val) / price)
+        side = "BUY" if delta_val > 0 else "SELL"
+
+        if side == "SELL":
+            qty = min(qty, current_qty)
+
+        if qty <= 0:
+            continue
+
+        orders.append((ticker, side, qty))
+        budget -= qty * price
+
+    return orders
 
 
 # ─── Per-tick processing ───────────────────────────────────────────────────────

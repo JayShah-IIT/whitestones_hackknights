@@ -12,6 +12,12 @@ Subject to:
   - sum(|w_i - w_prev_i|) <= TURNOVER_BUDGET  (turnover constraint)
 
 Falls back to equal-weight if cvxpy is unavailable or optimization fails.
+
+Extend this file to improve your Sharpe:
+  - Tune gamma (risk aversion)
+  - Add sector concentration limits
+  - Add individual position max weights
+  - Use a better covariance estimator (Ledoit-Wolf shrinkage, etc.)
 """
 
 import logging
@@ -31,25 +37,24 @@ except ImportError:
     CVXPY_AVAILABLE = False
 
 # ─── Constants ────────────────────────────────────────────────────────────────
-GAMMA             = 0.5    # risk aversion (lower = more aggressive Sharpe; default was 1.0)
-MIN_HISTORY       = 5      # minimum ticks of price history required
-MAX_SINGLE_WEIGHT = 0.10   # max 10% in any single position (was 0.15)
-MAX_SECTOR_WEIGHT = 0.35   # max 35% in any single sector (A–E)
-TARGET_HOLDINGS   = 20     # target number of positions (hard limit is 30)
+GAMMA            = 1.0    # risk aversion parameter (higher = more conservative)
+MIN_HISTORY      = 5      # minimum ticks of price history required
+REGULARISATION   = 1e-4   # ridge regularisation on covariance diagonal
+MAX_SINGLE_WEIGHT = 0.15  # optional: max 15% in any single position
 
 
 class Optimizer:
     def __init__(
         self,
-        max_holdings: int = TARGET_HOLDINGS,
+        max_holdings: int = 30,
         min_weight: float = 0.005,
         gamma: float = GAMMA,
         max_single_weight: float = MAX_SINGLE_WEIGHT,
     ):
-        self.max_holdings      = max_holdings
-        self.min_weight        = min_weight
-        self.gamma             = gamma
-        self.max_single_weight = max_single_weight
+        self.max_holdings       = max_holdings
+        self.min_weight         = min_weight
+        self.gamma              = gamma
+        self.max_single_weight  = max_single_weight
 
     def optimise(
         self,
@@ -61,7 +66,20 @@ class Optimizer:
     ) -> dict[str, float]:
         """
         Run the optimizer and return target portfolio weights {ticker: weight}.
+
+        Parameters
+        ----------
+        tickers          : list of all available tickers this tick
+        expected_returns : {ticker: expected log return}
+        price_history    : {ticker: [price_t-N, ..., price_t]}
+        current_weights  : {ticker: current weight in portfolio}
+        turnover_budget  : remaining fraction of portfolio that can be traded
+
+        Returns
+        -------
+        {ticker: target_weight}  — weights sum to 1, all >= 0
         """
+        # Filter to tickers with sufficient price history
         eligible = [
             t for t in tickers
             if len(price_history.get(t, [])) >= MIN_HISTORY
@@ -71,15 +89,16 @@ class Optimizer:
             log.warning("Not enough tickers with price history — returning equal weight")
             return self._equal_weight(eligible or tickers[:self.max_holdings])
 
-        mu     = self._build_mu(eligible, expected_returns)
-        Sigma  = self._build_covariance(eligible, price_history)
+        mu    = self._build_mu(eligible, expected_returns)
+        Sigma = self._build_covariance(eligible, price_history)
         w_prev = np.array([current_weights.get(t, 0.0) for t in eligible])
 
         if CVXPY_AVAILABLE:
-            weights = self._cvxpy_optimise(mu, Sigma, w_prev, turnover_budget, eligible)
+            weights = self._cvxpy_optimise(mu, Sigma, w_prev, turnover_budget, len(eligible))
         else:
             weights = self._greedy_optimise(mu, Sigma, eligible)
 
+        # Map back to tickers and apply cardinality trim
         result = dict(zip(eligible, weights))
         result = self._apply_cardinality(result)
         result = self._normalise(result)
@@ -89,7 +108,7 @@ class Optimizer:
     def _build_mu(self, tickers: list[str], expected_returns: dict[str, float]) -> np.ndarray:
         return np.array([expected_returns.get(t, 0.0) for t in tickers])
 
-    # ── Ledoit-Wolf analytical shrinkage (numpy only, no sklearn) ─────────────
+    # ── Build covariance matrix from log returns ───────────────────────────────
     def _build_covariance(
         self, tickers: list[str], price_history: dict[str, list[float]]
     ) -> np.ndarray:
@@ -105,40 +124,21 @@ class Optimizer:
             ]
             returns_matrix.append(log_rets)
 
+        # Align lengths (use the shortest series)
         min_len = min(len(r) for r in returns_matrix)
         if min_len < 2:
             return np.eye(n) * 1e-4
 
-        R = np.array([r[-min_len:] for r in returns_matrix])  # (n_tickers, T)
+        R = np.array([r[-min_len:] for r in returns_matrix])  # shape: (n_tickers, T)
 
         # Sample covariance
-        S = np.cov(R)                      # (n, n)
-        p = n
-        T = min_len
+        Sigma = np.cov(R)
 
-        # Ledoit-Wolf analytical shrinkage toward scaled identity
-        # Target: F = (trace(S) / p) * I
-        mu_lw  = np.trace(S) / p          # scaling factor for target matrix
-        delta2 = np.sum((S - mu_lw * np.eye(p)) ** 2) / p   # ||S - mu*I||^2_F / p
+        # Ledoit-Wolf-style diagonal regularisation (shrinkage toward identity)
+        avg_var = np.trace(Sigma) / n
+        Sigma   = Sigma + REGULARISATION * avg_var * np.eye(n)
 
-        # Estimate beta (average squared error of sample cov estimator)
-        beta2 = 0.0
-        R_centered = R - R.mean(axis=1, keepdims=True)
-        for t_idx in range(T):
-            x = R_centered[:, t_idx:t_idx+1]          # (p, 1)
-            outer = x @ x.T                            # (p, p)
-            beta2 += np.sum((outer - S) ** 2)
-        beta2 /= (T ** 2 * p)
-
-        beta2 = min(beta2, delta2)                     # clip: rho in [0, 1]
-        rho   = beta2 / delta2 if delta2 > 1e-10 else 0.0
-
-        Sigma_lw = (1.0 - rho) * S + rho * mu_lw * np.eye(p)
-
-        # Small ridge for numerical stability
-        Sigma_lw += 1e-6 * np.eye(p)
-
-        return Sigma_lw
+        return Sigma
 
     # ── cvxpy solver ──────────────────────────────────────────────────────────
     def _cvxpy_optimise(
@@ -147,29 +147,17 @@ class Optimizer:
         Sigma: np.ndarray,
         w_prev: np.ndarray,
         turnover_budget: float,
-        eligible: list[str],
+        n: int,
     ) -> np.ndarray:
-        n = len(eligible)
         w = cp.Variable(n, nonneg=True)
 
         objective = cp.Maximize(mu @ w - self.gamma * cp.quad_form(w, Sigma))
 
-        # On the very first tick w_prev is all zeros — sum(|w - 0|) = 1.0 which
-        # exceeds any budget < 1.0 and makes the problem infeasible.
-        # Allow at least full initial deployment.
-        effective_budget = max(turnover_budget, 1.0 - w_prev.sum())
-
         constraints = [
-            cp.sum(w) == 1,
-            w <= self.max_single_weight,
-            cp.sum(cp.abs(w - w_prev)) <= effective_budget,
+            cp.sum(w) == 1,                              # fully invested
+            w <= self.max_single_weight,                 # max single position
+            cp.sum(cp.abs(w - w_prev)) <= turnover_budget,  # turnover limit
         ]
-
-        # Sector concentration caps (prefix A–E → sectors)
-        for prefix in "ABCDE":
-            idx = [i for i, t in enumerate(eligible) if t.startswith(prefix)]
-            if idx:
-                constraints.append(cp.sum(w[idx]) <= MAX_SECTOR_WEIGHT)
 
         prob = cp.Problem(objective, constraints)
 
@@ -180,19 +168,21 @@ class Optimizer:
             try:
                 prob.solve(solver=cp.SCS, verbose=False)
             except Exception as exc2:
-                log.warning(f"SCS also failed ({exc2}) — falling back to greedy")
-                return self._greedy_optimise(mu, Sigma, eligible)
+                log.warning(f"SCS also failed ({exc2}) — falling back to equal weight")
+                return self._equal_weight_array(n)
 
         if prob.status not in ("optimal", "optimal_inaccurate") or w.value is None:
-            log.warning(f"Optimizer status: {prob.status} — falling back to greedy")
-            return self._greedy_optimise(mu, Sigma, eligible)
+            log.warning(f"Optimizer status: {prob.status} — falling back to equal weight")
+            return self._equal_weight_array(n)
 
         weights = np.clip(w.value, 0, None)
+
+        # Zero out tiny weights (below min_weight)
         weights[weights < self.min_weight * 0.5] = 0.0
 
         total = weights.sum()
         if total < 1e-8:
-            return self._greedy_optimise(mu, Sigma, eligible)
+            return self._equal_weight_array(n)
 
         return weights / total
 
@@ -203,6 +193,10 @@ class Optimizer:
         Sigma: np.ndarray,
         tickers: list[str],
     ) -> np.ndarray:
+        """
+        Simple greedy: rank by Sharpe-like score (mu / sigma), take top K.
+        Not optimal but respects cardinality and is fast.
+        """
         n = len(tickers)
         sigmas = np.sqrt(np.diag(Sigma))
         sigmas = np.where(sigmas < 1e-8, 1e-8, sigmas)
@@ -220,20 +214,16 @@ class Optimizer:
         else:
             weights[top_k] = positive_scores / total
 
-        # Clip to max single weight
-        weights = np.clip(weights, 0, self.max_single_weight)
-        total = weights.sum()
-        if total > 1e-8:
-            weights /= total
-
         return weights
 
     # ── Cardinality enforcement ────────────────────────────────────────────────
     def _apply_cardinality(self, weights: dict[str, float]) -> dict[str, float]:
+        """Keep only the top MAX_HOLDINGS positions by weight."""
         if len(weights) <= self.max_holdings:
             return weights
         sorted_items = sorted(weights.items(), key=lambda x: x[1], reverse=True)
-        return dict(sorted_items[: self.max_holdings])
+        kept = dict(sorted_items[: self.max_holdings])
+        return kept
 
     # ── Normalise weights to sum to 1 ─────────────────────────────────────────
     def _normalise(self, weights: dict[str, float]) -> dict[str, float]:
@@ -247,7 +237,8 @@ class Optimizer:
     def _equal_weight(self, tickers: list[str]) -> dict[str, float]:
         if not tickers:
             return {}
-        return {t: 1.0 / len(tickers) for t in tickers}
+        w = 1.0 / len(tickers)
+        return {t: w for t in tickers}
 
     def _equal_weight_array(self, n: int) -> np.ndarray:
         return np.full(n, 1.0 / n)
