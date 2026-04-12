@@ -1,1 +1,145 @@
-[]
+[
+  {
+    "type": "execution",
+    "order_ref": "ord_D002_BUY_11409",
+    "ticker": "D002",
+    "side": "BUY",
+    "qty": 11409,
+    "exec_price": 87.67,
+    "fees": 1001.23,
+    "ts": "2026-04-12T05:50:18.986280+00:00",
+    "tick_index": 4
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_B010_BUY_8166",
+    "ticker": "B010",
+    "side": "BUY",
+    "qty": 8166,
+    "exec_price": 122.48,
+    "fees": 1001.17,
+    "ts": "2026-04-12T05:50:18.986294+00:00",
+    "tick_index": 4
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_D010_BUY_6310",
+    "ticker": "D010",
+    "side": "BUY",
+    "qty": 6310,
+    "exec_price": 94.24,
+    "fees": 595.65,
+    "ts": "2026-04-12T05:50:18.986300+00:00",
+    "tick_index": 4
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_E007_BUY_945",
+    "ticker": "E007",
+    "side": "BUY",
+    "qty": 945,
+    "exec_price": 94.31,
+    "fees": 90.12,
+    "ts": "2026-04-12T05:50:18.986304+00:00",
+    "tick_index": 4
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_E005_BUY_150",
+    "ticker": "E005",
+    "side": "BUY",
+    "qty": 150,
+    "exec_price": 89.29,
+    "fees": 14.39,
+    "ts": "2026-04-12T05:50:18.986307+00:00",
+    "tick_index": 4
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_A007_BUY_10",
+    "ticker": "A007",
+    "side": "BUY",
+    "qty": 10,
+    "exec_price": 201.93,
+    "fees": 3.02,
+    "ts": "2026-04-12T05:50:18.986311+00:00",
+    "tick_index": 4
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_A002_BUY_2",
+    "ticker": "A002",
+    "side": "BUY",
+    "qty": 2,
+    "exec_price": 172.0,
+    "fees": 1.34,
+    "ts": "2026-04-12T05:50:18.986314+00:00",
+    "tick_index": 4
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_B010_SELL_5",
+    "ticker": "B010",
+    "side": "SELL",
+    "qty": 5,
+    "exec_price": 122.52,
+    "fees": 1.61,
+    "ts": "2026-04-12T05:50:18.996282+00:00",
+    "tick_index": 5
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_A007_BUY_1133",
+    "ticker": "A007",
+    "side": "BUY",
+    "qty": 1133,
+    "exec_price": 202.02,
+    "fees": 229.89,
+    "ts": "2026-04-12T05:50:18.996299+00:00",
+    "tick_index": 5
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_A010_BUY_230",
+    "ticker": "A010",
+    "side": "BUY",
+    "qty": 230,
+    "exec_price": 149.07,
+    "fees": 35.29,
+    "ts": "2026-04-12T05:50:18.996304+00:00",
+    "tick_index": 5
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_E007_BUY_55",
+    "ticker": "E007",
+    "side": "BUY",
+    "qty": 55,
+    "exec_price": 94.38,
+    "fees": 6.19,
+    "ts": "2026-04-12T05:50:18.996310+00:00",
+    "tick_index": 5
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_C004_BUY_5",
+    "ticker": "C004",
+    "side": "BUY",
+    "qty": 5,
+    "exec_price": 140.39,
+    "fees": 1.7,
+    "ts": "2026-04-12T05:50:18.996315+00:00",
+    "tick_index": 5
+  },
+  {
+    "type": "execution",
+    "order_ref": "ord_D010_BUY_2",
+    "ticker": "D010",
+    "side": "BUY",
+    "qty": 2,
+    "exec_price": 94.18,
+    "fees": 1.19,
+    "ts": "2026-04-12T05:50:18.996320+00:00",
+    "tick_index": 5
+  }
+]

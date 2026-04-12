@@ -4,209 +4,1395 @@
     "cash": 10000000.0,
     "holdings": [],
     "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.321382+00:00"
+    "ts": "2026-04-12T05:50:18.972944+00:00"
   },
   {
     "tick_index": 1,
     "cash": 10000000.0,
     "holdings": [],
     "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.321550+00:00"
+    "ts": "2026-04-12T05:50:18.973186+00:00"
   },
   {
     "tick_index": 2,
     "cash": 10000000.0,
     "holdings": [],
     "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.321616+00:00"
+    "ts": "2026-04-12T05:50:18.973298+00:00"
   },
   {
     "tick_index": 3,
     "cash": 10000000.0,
     "holdings": [],
     "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.321671+00:00"
+    "ts": "2026-04-12T05:50:18.973395+00:00"
   },
   {
     "tick_index": 4,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.374988+00:00"
+    "cash": 7297360.22,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8166,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6310,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 945,
+        "avg_price": 94.31
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 10,
+        "avg_price": 201.93
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      }
+    ],
+    "total_value": 9997293.08,
+    "ts": "2026-04-12T05:50:18.986322+00:00"
   },
   {
     "tick_index": 5,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.387986+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9996435.73,
+    "ts": "2026-04-12T05:50:18.996328+00:00"
   },
   {
     "tick_index": 6,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.394994+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9995432.01,
+    "ts": "2026-04-12T05:50:19.005550+00:00"
   },
   {
     "tick_index": 7,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.401087+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9989622.65,
+    "ts": "2026-04-12T05:50:19.013756+00:00"
   },
   {
     "tick_index": 8,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.407556+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9987387.21,
+    "ts": "2026-04-12T05:50:19.022118+00:00"
   },
   {
     "tick_index": 9,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.414523+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9983117.2,
+    "ts": "2026-04-12T05:50:19.030061+00:00"
   },
   {
     "tick_index": 10,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.421813+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9979546.9,
+    "ts": "2026-04-12T05:50:19.039405+00:00"
   },
   {
     "tick_index": 11,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.428683+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9982292.08,
+    "ts": "2026-04-12T05:50:19.048345+00:00"
   },
   {
     "tick_index": 12,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.435644+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9989338.73,
+    "ts": "2026-04-12T05:50:19.058037+00:00"
   },
   {
     "tick_index": 13,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.443186+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9985549.4,
+    "ts": "2026-04-12T05:50:19.066887+00:00"
   },
   {
     "tick_index": 14,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.450493+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9983540.03,
+    "ts": "2026-04-12T05:50:19.075515+00:00"
   },
   {
     "tick_index": 15,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.459001+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9982004.84,
+    "ts": "2026-04-12T05:50:19.085070+00:00"
   },
   {
     "tick_index": 16,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.467046+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9982281.94,
+    "ts": "2026-04-12T05:50:19.094075+00:00"
   },
   {
     "tick_index": 17,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.475214+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9981305.27,
+    "ts": "2026-04-12T05:50:19.102650+00:00"
   },
   {
     "tick_index": 18,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.484184+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9986125.9,
+    "ts": "2026-04-12T05:50:19.112908+00:00"
   },
   {
     "tick_index": 19,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.491938+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9981075.12,
+    "ts": "2026-04-12T05:50:19.123579+00:00"
   },
   {
     "tick_index": 20,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.500437+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9976978.56,
+    "ts": "2026-04-12T05:50:19.133102+00:00"
   },
   {
     "tick_index": 21,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.509156+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9976915.77,
+    "ts": "2026-04-12T05:50:19.142470+00:00"
   },
   {
     "tick_index": 22,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.517931+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9976637.16,
+    "ts": "2026-04-12T05:50:21.692318+00:00"
   },
   {
     "tick_index": 23,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.527447+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9978061.34,
+    "ts": "2026-04-12T05:50:21.705809+00:00"
   },
   {
     "tick_index": 24,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.538038+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9983587.23,
+    "ts": "2026-04-12T05:50:21.716463+00:00"
   },
   {
     "tick_index": 25,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.547724+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9986737.66,
+    "ts": "2026-04-12T05:50:21.725855+00:00"
   },
   {
     "tick_index": 26,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.555992+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9992752.15,
+    "ts": "2026-04-12T05:50:21.735811+00:00"
   },
   {
     "tick_index": 27,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.564683+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 9995371.19,
+    "ts": "2026-04-12T05:50:21.751376+00:00"
   },
   {
     "tick_index": 28,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.573979+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 10011589.48,
+    "ts": "2026-04-12T05:50:21.765557+00:00"
   },
   {
     "tick_index": 29,
-    "cash": 10000000.0,
-    "holdings": [],
-    "total_value": 10000000.0,
-    "ts": "2026-04-12T04:07:39.583448+00:00"
+    "cash": 7028440.98,
+    "holdings": [
+      {
+        "ticker": "D002",
+        "qty": 11409,
+        "avg_price": 87.67
+      },
+      {
+        "ticker": "B010",
+        "qty": 8161,
+        "avg_price": 122.48
+      },
+      {
+        "ticker": "D010",
+        "qty": 6312,
+        "avg_price": 94.24
+      },
+      {
+        "ticker": "E007",
+        "qty": 1000,
+        "avg_price": 94.3138
+      },
+      {
+        "ticker": "E005",
+        "qty": 150,
+        "avg_price": 89.29
+      },
+      {
+        "ticker": "A007",
+        "qty": 1143,
+        "avg_price": 202.0192
+      },
+      {
+        "ticker": "A002",
+        "qty": 2,
+        "avg_price": 172.0
+      },
+      {
+        "ticker": "A010",
+        "qty": 230,
+        "avg_price": 149.07
+      },
+      {
+        "ticker": "C004",
+        "qty": 5,
+        "avg_price": 140.39
+      }
+    ],
+    "total_value": 10009482.77,
+    "ts": "2026-04-12T05:50:21.779783+00:00"
   }
 ]

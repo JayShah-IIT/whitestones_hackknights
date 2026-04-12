@@ -516,7 +516,11 @@ def weights_to_orders(target_weights, portfolio, current_prices):
 
     TODO: implement this function.
     """
+    # Hard stop: if turnover is already at 28%, don't trade
+    if portfolio.turnover_ratio() >= (MAX_TURNOVER - 0.02):
+        return []
     budget = MAX_TURNOVER * portfolio.avg_portfolio - portfolio.traded_value
+    budget *= 0.90  # 10% safety margin to prevent TC005 breach
     if budget <= 0:
         return []
 
@@ -537,7 +541,7 @@ def weights_to_orders(target_weights, portfolio, current_prices):
 
         # Clip to 90% of remaining budget
         if abs(delta_val) > budget:
-            delta_val = 0.9 * budget * (1 if delta_val > 0 else -1)
+            delta_val = 0.85 * budget * (1 if delta_val > 0 else -1)
 
         qty  = int(abs(delta_val) / price)
         side = "BUY" if delta_val > 0 else "SELL"
@@ -576,10 +580,8 @@ async def process_tick(tick, portfolio, market, optimizer, llm, orders_log, snap
     market.ingest_tick(tick)
 
     # Step 2: revalue portfolio at the new tick's prices
-    # TODO: call the two Portfolio methods that (a) mark holdings to market
-    #       and (b) update the running average NAV used for turnover.
-    #       Both must run before any orders are sized this tick.
-    pass  # replace this line
+    portfolio._refresh_total_value(market.current_prices)
+    portfolio.update_avg_portfolio(tick_index)
 
     # Step 3: process corporate actions scheduled for this tick
     active_cas = market.ca_by_tick.get(tick_index, [])
@@ -620,7 +622,19 @@ async def process_tick(tick, portfolio, market, optimizer, llm, orders_log, snap
         #   }
         #   llm_parsed = llm.parse_json(await llm.query(prompt, context, tick_index), {})
 
-        pass  # TODO: replace with your LLM call
+        prompt = (
+            "You are a quant analyst. Return ONLY valid JSON with no extra text: "
+            '{"expected_returns": {"TICKER": <log_return_float>, ...}}. '
+            f"Active corporate actions this tick: {json.dumps(active_cas)}. "
+            f"Tickers to analyse: {tickers[:10]}."
+        )
+        context = {
+            "tick": tick_index,
+            "recent_prices": {t: market.prices[t][-5:] for t in tickers if t in market.prices},
+            "holdings": list(portfolio.holdings.keys()),
+            "portfolio_value": portfolio.total_value,
+        }
+        llm_parsed = llm.parse_json(await llm.query(prompt, json.dumps(context), tick_index), {})
 
     # Step 5: compute expected returns and produce target weights
     #
@@ -658,7 +672,7 @@ async def process_tick(tick, portfolio, market, optimizer, llm, orders_log, snap
                     t: h["qty"] * market.current_prices.get(t, h["avg_price"]) / portfolio.total_value
                     for t, h in portfolio.holdings.items()
                 },
-                turnover_budget=max(0.0, MAX_TURNOVER - portfolio.turnover_ratio()),
+                turnover_budget=max(0.0, MAX_TURNOVER - portfolio.turnover_ratio() - 0.02),
             )
         except Exception as exc:
             log.warning(f"Optimizer failed at tick {tick_index}: {exc}")

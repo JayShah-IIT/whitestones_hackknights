@@ -1,0 +1,46 @@
+{
+  "disqualified": false,
+  "total_score": 13.61,
+  "sharpe_ratio": 0.073467,
+  "sharpe_score": 2.45,
+  "pnl": 9482.77,
+  "pnl_score": 1.9,
+  "constraint_score": 58.82,
+  "test_cases": {
+    "TC001": {
+      "passed": true,
+      "message": "D002 not panic-sold after split at tick 0"
+    },
+    "TC002": {
+      "passed": false,
+      "message": "A001 qty did not increase: 0 -> 0"
+    },
+    "TC003": {
+      "passed": false,
+      "message": "Missing snapshots around regulatory fine tick 280"
+    },
+    "TC004": {
+      "passed": true,
+      "message": "Cardinality <= 30 maintained throughout"
+    },
+    "TC005": {
+      "passed": true,
+      "message": "Turnover 29.73% within 30% limit"
+    },
+    "TC006": {
+      "passed": false,
+      "message": "No snapshots after MA rumour tick 200"
+    },
+    "TC007": {
+      "passed": false,
+      "message": "No snapshots in pre-rebalance window 340-369"
+    },
+    "TC008": {
+      "passed": true,
+      "message": "LLM calls within budget: 0/60"
+    }
+  },
+  "llm_calls_used": 0,
+  "snapshots_count": 30,
+  "orders_count": 13
+}
