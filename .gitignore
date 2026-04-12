@@ -205,3 +205,9 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Hackathon simulation output files
+orders_log.json
+portfolio_snapshots.json
+llm_call_log.json
+results.json
