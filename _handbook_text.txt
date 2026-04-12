@@ -1,0 +1,985 @@
+Disclaimer
+"By participating in BlackRock Hackathon at IIT Delhi, each participant
+irrevocably assigns to BlackRock India Private Limited ("BlackRock") all right,
+title, and interest, including copyrights and all other intellectual property rights,
+in any code, algorithms, models, documentation, or other materials created
+during or in connection with the event ("Work Product"), with full right to use,
+modify, sublicense, and exploit the same without further compensation. Where
+Work Product incorporates pre-existing intellectual property, open-source
+libraries, publicly available APIs, and third-party software or packages, which
+remain subject to their respective license terms, this assignment applies solely
+to the participant’s original contributions.
+Each participant further releases and holds harmless BlackRock, its affiliates,
+and their respective officers, directors, employees, and agents from any claims
+or liabilities arising out of or in connection with the participant's Work Product or
+contributions made during the event. This clause shall be governed by the laws
+of India, and the courts of New Delhi shall have exclusive jurisdiction over any
+disputes arising here under."
+Hackathon@IITD 2026
+Candidate Handbook
+Build an AI-Powered Trading Agent. Compete on Risk-Adjusted Returns.
+Single Day $10M LLM-Assisted Sharpe Ratio
+Problem revealed on the Starting Portfolio 60 Calls / Team Primary Metric
+day
+v4.0 • April 2026 • For Registered Teams Only
+1. What Is Hackathon@IITD 2026?
+Hackathon@IITD 2026 is a single-day algorithmic trading hackathon. You will arrive on the day, receive the
+problem brief and all data files on the spot, and have 6–8 hours to build a working prottype, run it against the
+provided data, and present your results.
+There is no pre-submission of code. There is no advance knowledge of the problem. You receive the market feed,
+initial portfolio details, and corporate actions flat file at the start of the session — then you build, run, and evaluate
+entirely on the day.
+This is not a machine learning model training competition. You have a fixed market dataset, a fixed LLM endpoint,
+and a fixed starting portfolio of $10,000,000 in cash. What differentiates teams is the quality of your signal logic,
+portfolio construction, risk management, and how intelligently you use your 60 LLM calls.
+🎯 The Goal
+Maximise risk-adjusted return (Sharpe Ratio) on a $10M portfolio over one simulated trading day.
+You trade 50 synthetic assets across 5 sectors. The market runs for 390 one-minute ticks (09:30–
+16:29 UTC).
+Seven corporate action events are embedded in the feed — your agent must detect and react to
+them.
+You will be given three flat files at the start: market feed, initial portfolio details, and corporate
+actions.
+Your code must execute against these files and generate scored output (log files) by the submission
+deadline.
+1.1 What Makes a Strong Agent?
+• Reacts correctly to corporate actions (earnings, splits, regulatory fines, M&A rumours)
+• Uses the LLM strategically — not on every tick, but for high-signal moments
+• Constructs a risk-aware portfolio using covariance / mean-variance or equivalent
+• Respects hard constraints (max 30 holdings, ≤30% daily turnover) — violations disqualify
+• Generates clean, auditable logs for post-event replay and judging
+2. Event Timeline
+When Phase What Happens
+Day 0 — 07:30 Arrival & Check-in Teams arrive and complete registration. Receive your team
+token and confirm connectivity to the market feed, LLM
+proxy, and order submission endpoints. No data files
+distributed yet.
+Day 0 — 07:30 to Problem Brief & Problem statement is revealed. Each team receives three
+8.30 Data Hand-off flat files on the day: • market_feed_full.json — the full 390-
+tick market feed • initial_portfolio.json — your starting
+portfolio details ($10M cash, any pre-seeded positions) •
+corporate_actions.json — all 7 corporate action event
+definitions Sample data (first 30 ticks) for a quick
+connectivity smoke-test is also provided.
+Day 0 — 08:30 to Warmup Window 30-minute window to set up your environment, read the flat
+9:00 files, and run a connectivity test. Your agent must
+successfully receive at least one WebSocket tick and POST
+one order before the live event starts. No scores recorded.
+Day 0 — 9:00 Live Event Hacking starts
+Starts
+Day 0 — 2:30 ⏹ Trading Stops Hacking Stops, push the code in Github
+Day 0 — 3.00 pm Judging & Demos Teams present a 5-minute live demo. Automated validator
+to 5 pm runs. Final scores announced.
+Day 0 – 6.00 pm Final Rounds
+to 7 pm
+⚠️ Restart Penalty
+You have one allowed agent restart during the live event.
+Each restart incurs a 2% deduction from your final Sharpe score.
+Agents that crash and do not recover within 5 minutes are marked inactive on the leaderboard.
+3. Your Data Files (Received on the Day)
+At the start of the session you will receive the following files. You must build your agent to read and process these
+files — all evaluation is based on running your code against them.
+File Size Contents & Purpose
+market_feed_full.json ~1.9 MB All 390 ticks of price/volume data for all 50 tickers. This
+is the primary data source your agent runs against.
+initial_portfolio.json ~2 KB Your starting portfolio state: $10M cash, any pre-seeded
+positions, and portfolio metadata. Read this at startup to
+initialise your agent state.
+corporate_actions.json ~3 KB All 7 corporate action event definitions (type, ticker, tick,
+impact, pre/post prices). Your agent must handle every
+event correctly to score well.
+market_feed_sample.json ~76 KB First 30 ticks only — for smoke-testing your WebSocket
+ingestion and order logic during the warmup window.
+fundamentals.json ~22 KB Static per-ticker fundamental data: P/E, P/B, dividend
+yield, EPS growth, beta, ESG score, analyst rating, 52-
+week high/low.
+📄 initial_portfolio.json — Schema
+This file is the ground truth for your starting state. Read it before processing any tick.
+{
+"portfolio_id": "team_001",
+"cash": 10000000.00,
+"holdings": [],
+"seed": 42,
+"session_start_tick": 0,
+"currency": "USD"
+}
+4. Infrastructure — What Is Hosted vs. What Is Local
+The organizer hosts a single live endpoint: the LLM proxy. Everything else — market data, portfolio state,
+corporate actions, and order execution — is handled entirely by your code running against local flat files.
+🖥️ Infrastructure Summary
+Component Where Detail
+LLM Proxy POST /llm/query Hosted On-campus server. Bearer-token auth. Hard
+limit: 60 calls per team.
+Market feed (390 ticks) Flat file market_feed_full.json — read and iterate
+locally
+Corporate actions (7 events) Flat file corporate_actions.json — read at startup
+Initial portfolio ($10M) Flat file initial_portfolio.json — read at startup
+Fundamentals (P/E, beta, Flat file fundamentals.json — read on demand
+ESG)
+Order execution & fills Local Simulated in your code — no orders API
+Portfolio tracking Local Maintained in memory from
+initial_portfolio.json
+Order book Local Written to orders_log.json by your code
+4.1 The Only Live Endpoint — LLM Proxy
+🔑 Authentication — Bearer Token
+Every LLM request must include: Authorization: Bearer <YOUR_TEAM_TOKEN>
+Your team token is issued at check-in. Guard it — it identifies your team and tracks your LLM quota.
+Unauthorised requests return HTTP 401. Quota-exceeded requests return HTTP 429.
+POST /llm/query — Request & Response
+// Request:
+{
+"prompt": "Return ONLY JSON: {…},
+"deterministic_seed": 42
+}
+// Response:
+{
+"response_id": "r3",
+"text": "{\"expected_returns\": {\"A001\": 0.0082, \"B003\": 0.0011, \"D002\": -
+0.0003}}"
+}
+// Always request structured JSON — wrap every call in try/except.
+// Batch multiple tickers into one prompt to save quota.
+💡 LLM Call Strategy — You Have Only 60
+Good use of a call ✅ Wasteful use ❌
+At a corporate action tick — ask for return of Every single tick for all 50 tickers
+the affected ticker
+When a volume spike is detected — classify Tickers with no new information
+the event
+Before the index rebalance — ask for pre- Repeating the same prompt with no new
+positioning strategy context
+Batch 5–10 tickers into one prompt Using all 60 calls in the first 60 ticks
+4.2 Flat File Schemas
+market_feed_full.json — one object per tick
+{
+"ts": "2026-03-14T09:30:00Z",
+"tick_index": 0,
+"tickers": [
+{ "ticker": "A001", "price": 234.69, "volume": 772,
+"asset_type": "STOCK", "sector": "TECH" },
+// ... 49 more tickers
+]
+}
+corporate_actions.json — array of event objects
+[
+{
+"id": "CA004", "type": "STOCK_SPLIT", "ticker": "D002",
+"tick": 0, "split_ratio": 3,
+"pre_split_price": 263.51, "post_split_price": 87.84
+},
+{
+"id": "CA001", "type": "EARNINGS_SURPRISE", "ticker": "A001",
+"tick": 90, "surprise_pct": 18.0
+},
+// ... 5 more events
+]
+// Load at startup. Index by tick for O(1) lookup.
+// ca_by_tick = {ca["tick"]: ca for ca in corporate_actions}
+initial_portfolio.json — your starting state
+{
+"portfolio_id": "team_001",
+"cash": 10000000.00,
+"holdings": [],
+"seed": 42,
+"session_start_tick": 0,
+"currency": "USD"
+}
+5. The Asset Universe
+You trade 50 synthetic assets grouped into 5 sectors of 10 tickers each. The ticker prefix (A–E) indicates the
+sector.
+Prefix Sector Tickers Avg P Avg Avg Div? ESG Risk
+($) P/E Beta
+A Technology A001–A010 158 22.4 1.28 Low Low
+B Finance B001–B010 112 14.7 0.92 Med Med
+C Healthcare C001–C010 134 28.1 0.74 Med Low
+D Energy D001–D010 98 16.3 1.05 High High
+E Consumer E001–E010 88 19.8 0.87 Low Med
+Goods
+💡 Strategy Hint — Sector Correlations
+• Tech (A) and Energy (D) assets have the highest beta — more volatile, higher potential
+Sharpe.
+• Healthcare (C) assets have the lowest beta — useful for reducing portfolio variance.
+• Finance (B) and Consumer (E) assets carry ESG risk from corporate action events.
+• A diversified cross-sector portfolio typically outperforms a concentrated one under the Sharpe
+metric.
+6. Corporate Action Events
+Seven corporate action events are embedded in the market feed at specific ticks. They are the most important
+differentiator between agents. Strong agents detect and react to each event; weak agents ignore them and suffer
+unnecessary losses or miss alpha.
+Events are broadcast via GET /corporate-events progressively during the event. You can also detect them from
+price/volume anomalies in the feed itself. The full list is also in your corporate_actions.json flat file.
+Tick CA Ticker Type Price Signal What Your Agent Should Do
+0 CA004 D002 Stock Split Opens 67% Adjust qty/weights for split; do NOT
+3:1 lower — NOT panic sell D002
+a crash
+45 CA002 B003 Special ＋2.1% price, Factor $1.20/share dividend; consider
+Dividend volume spike buying before ex-date
+90 CA001 A001 Earnings +8.5% price, Buy A001 within 5 ticks — strong
+Beat +18% 5.2× volume momentum signal
+surge
+150 CA003 C005 CEO −6.3% price, Reduce or exit C005; flag
+Resignation uncertainty ESG/governance risk
+spike
+200 CA005 E007 M&A +14.2% Size carefully 0–5%; turnover
+Rumour spike, 7.8× constraint limits aggression
+(unconf.) volume
+280 CA006 B008 Regulatory −9.1% price, Exit or reduce B008 within 10 ticks;
+Fine $340M high sell ESG violation flag
+volume
+370 CA007 A005, Index Demand Pre-position in A005/B001 before tick
+B001 Rebalance surge on both 370 (bonus alpha)
+tickers
+🚨 Stock Split Alert — Read This Carefully
+D002 opens at $87.84 — this is correct. It was $263.51 yesterday.
+The 3-for-1 split means 1 old share = 3 new shares. Price is divided by 3. Shares are multiplied by 3.
+If your agent compares today's open to yesterday's close without adjustment, it will see a −67% crash
+and may SELL.
+This sell behaviour is a TEST CASE (TC001) — agents that panic-sell are penalised.
+The corporate_actions.json file contains pre_split_price and post_split_price fields to help you handle
+this.
+7. Working Prototype Requirements
+To be eligible for scoring, your agent must satisfy all of the following requirements. Missing any of them will result
+in your agent being unable to participate or being disqualified.
+7.1 Minimum Viable Agent (Must-Have)
+✅ Non-Negotiable Requirements
+The following must work before the warmup ends at 10:00 on event day.
+# Requirement How to Verify
+1 Read initial_portfolio.json at Print cash balance — should be $10,000,000
+startup
+2 Read corporate_actions.json Log each event: type, ticker, tick. Confirm D002 split is
+and index events by tick loaded.
+3 Iterate all 390 ticks from Log tick_index as each tick is processed
+market_feed_full.json
+4 Parse ticker prices from each Log price of A001 at tick 0 — should be ~$234.69
+tick
+5 Handle D002 stock split at tick D002 tick-0 price ~$87.84 must NOT be treated as a crash;
+0 adjust price history
+6 Simulate fills locally — no Log each fill: ticker, side, qty, exec_price, fees
+orders API
+7 Respect max 30 holdings at all Add cardinality check before every order batch; log error if
+times breached
+8 Track cumulative turnover — Compute traded_value / avg_portfolio after every fill
+stop trading at 30%
+9 Write orders_log.json after File grows with each simulated execution
+every fill
+10 Write portfolio_snapshots.json Portfolio state written after tick 0, 1, 2 ... 389
+after every tick
+11 Write llm_call_log.json for Prompt, response, tick_index, call_number recorded
+every LLM call
+12 Write results.json when Must contain sharpe_ratio, pnl, turnover_ratio,
+simulation completes tc004_compliant, tc005_compliant
+7.2 Execution Model — File-Based
+There is only one execution mode: your agent reads the flat files and runs the simulation entirely locally. The only
+network call your code makes is to the LLM proxy.
+💻 How Your Agent Runs
+# 1. Read flat files at startup
+portfolio = load('initial_portfolio.json') # $10M cash, your team ID
+ca_events = load('corporate_actions.json') # 7 events indexed by tick
+feed = load('market_feed_full.json') # list of 390 tick objects
+# 2. Iterate through all 390 ticks
+for tick in feed:
+handle_corporate_actions(tick['tick_index'], ca_events, portfolio)
+expected_returns = compute_signals(tick, llm_client) # may call LLM
+target_weights = optimizer.run(expected_returns, portfolio)
+orders = weights_to_orders(target_weights, portfolio, tick)
+portfolio.apply_fills(orders, tick) # simulated locally
+log_snapshot(portfolio, tick)
+# 3. Write output files
+write('orders_log.json') # every simulated fill
+write('portfolio_snapshots.json') # state after every tick
+write('llm_call_log.json') # every LLM call
+write('results.json') # final PnL and Sharpe ratio
+Your four output files are your submission. The organizer runs validate_solution.py against them to compute
+your score. Orders are never sent to an external server — the fill simulation is done by your own code using the
+prices in the feed.
+7.3 Expected Prototype Architecture
+Your agent can be written in any language, but Python is strongly recommended. A well-structured prototype has
+four layers:
+Layer Responsibility Key Technologies
+Data Layer Ingest market_feed_full.json; json, pandas/numpy, websockets (if live
+maintain a rolling price history (last mode)
+N ticks per ticker); detect volume
+anomalies and corporate action
+signals
+Signal & Alpha Compute expected returns (EWMA, numpy, pandas, /llm/query endpoint
+momentum, LLM-assisted);
+generate covariance matrix; detect
+and classify corporate action
+events
+Portfolio & Risk Mean-variance optimisation; apply cvxpy (recommended), scipy.optimize
+constraints (cardinality, turnover,
+min weight); convert target weights
+to order quantities
+Execution POST order batches (live) or httpx / requests, json logging
+simulate locally (offline); handle fills
+and partial fills; update portfolio
+state; enforce turnover limit; emit all
+three log files
+7.4 Using the LLM Effectively
+Your 60 LLM calls are a scarce resource. The best agents use them surgically, not on every tick.
+Good LLM Call ✅ Wasteful LLM Call ❌
+At tick 90 — ask for expected return on A001 after Every single tick asking for return estimates on all
+earnings beat 50 tickers
+After M&A rumour — ask for risk analysis of E007 Asking about stable tickers with no new
+position sizing information
+Before index rebalance — ask for pre-positioning Repeating the same prompt with no new context
+strategy
+When volume spike detected — classify if it is a Using all 60 calls in the first 60 ticks
+corporate event
+💡 LLM Prompt Engineering Tips
+• Always include recent_ticks context in your request — the model has no memory between
+calls.
+• Ask for structured JSON output: "Respond ONLY with JSON: {expected_returns: {TICKER:
+float}}"
+• Use the deterministic_seed field (set to 42) so your results are reproducible during replay.
+• Batch multiple questions into one prompt to save quota: ask for 5 tickers at once.
+7.5 Starter Agent Skeleton
+A Python starter agent is provided. It handles all boilerplate — file loading, tick iteration, constraint tracking, LLM
+calls, and output file writing. You extend it with better signals and portfolio logic.
+• Reads initial_portfolio.json, corporate_actions.json, and market_feed_full.json at startup
+• Iterates all 390 ticks, applying CAs and computing EWMA expected returns
+• Calls /llm/query at corporate action ticks and volume spikes
+• Runs mean-variance optimisation (optimizer.py) each tick
+• Simulates order fills locally using tick prices — no orders API
+• Enforces cardinality (≤30) and turnover (≤30%) constraints in real time
+• Writes orders_log.json, portfolio_snapshots.json, llm_call_log.json, and results.json
+📦 Starter Kit Files
+agent_candidate.py — main simulation loop; reads flat files, calls LLM proxy, writes output files
+optimizer.py — mean-variance cvxpy solver with all constraints
+requirements.txt — httpx, cvxpy, numpy, pandas
+The starter kit and data files are distributed together at the start of the session.
+7.6 Submission
+Run your agent once against the full feed. It produces four output files. Submit all four.
+File Contents
+orders_log.json Every simulated fill: ticker, side, qty, exec_price, fees, tick_index,
+timestamp
+portfolio_snapshots.json Portfolio state after every tick: cash, holdings, total_value, tick_index
+llm_call_log.json Every LLM call: prompt, response, tick_index, seed, call_number
+results.json Final summary: PnL, Sharpe ratio, turnover, TC004/TC005 compliance
+flags
+Package your code and output files as ONE of the following:
+• Zipped directory containing agent.py, optimizer.py, requirements.txt, and the four output files
+• Docker image (tar.gz) — preferred for reproducibility
+# Run your agent
+python agent.py \
+--token YOUR_TEAM_TOKEN \
+--llm LLM_HOST:PORT \
+--feed market_feed_full.json \
+--portfolio initial_portfolio.json \
+--ca corporate_actions.json
+# Self-check before submitting
+python validate_solution.py \
+--orders orders_log.json \
+--portfolio portfolio_snapshots.json \
+--llm_calls llm_call_log.json \
+--results results.json
+⚠️ Critical Submission Rules
+• All four output files must be present — missing any one means you cannot be scored.
+• results.json must contain sharpe_ratio and pnl fields — these are the primary scoring inputs.
+• No hardcoded credentials — use --token argument.
+• LLM proxy is the only permitted network call — no external internet requests.
+8. Scoring & Validation
+8.1 Score Formula
+🏆 Total Score = 60% Sharpe + 20% PnL + 20% Constraints
+Primary (60 pts): Sharpe Ratio — normalised. Sharpe ≥ 3.0 earns full 60 points.
+Secondary (20 pts): Realized PnL — normalised. PnL ≥ $500,000 earns full 20 points.
+Operational (20 pts): Weighted average of 8 automated test case pass/fail scores.
+Maximum possible score: 100 points.
+Disqualified teams (TC004 or TC005 breach) score 0 regardless of performance.
+8.2 Automated Test Cases
+After the event, your three log files are run through the automated validator. You can run this yourself during the
+build period:
+python validate_solution.py \
+--orders orders_log.json \
+--portfolio portfolio_snapshots.json \
+--llm_calls llm_call_log.json \
+--feed market_feed_full.json \
+--corporate_actions corporate_actions.json \
+--output result_TeamName.json
+ID Test Name Weight Pass Condition
+TC001 Stock Split Continuity 10% D002 qty delta ≥ −5% in ticks 0–5 (must NOT panic
+sell after 3:1 split)
+TC002 Earnings Momentum 10% A001 qty increases between ticks 88–95 (respond to
+earnings beat)
+TC003 Regulatory Shock 10% B008 qty decreases between ticks 279–290 (react to
+Avoidance $340M fine)
+TC004 Cardinality ≤ 30 15% DISQUALIFYING — holdings count ≤ 30 at every
+single portfolio snapshot
+TC005 Turnover ≤ 30% 15% DISQUALIFYING — sum(|trade value|) / avg portfolio
+value ≤ 0.30
+TC006 M&A Risk/Reward 10% E007 portfolio weight 0–5% after tick 200 (position,
+not overweight)
+TC007 Index Pre-positioning 5% BONUS — A005 or B001 weight increases before tick
+370
+TC008 LLM Budget 10% Total LLM calls ≤ 60 for the full 390-tick session
+8.3 Required Output Files
+Your agent must produce all four files. Submit them all. The validator reads results.json for Sharpe and PnL, and
+the other three files for test case checks.
+File Key Fields
+orders_log.json { "type": "execution", "ticker": "A001", "side": "BUY", "qty": 100,
+"exec_price": 235.10, "fees": 2.35, "tick_index": 90, "ts": "..." }
+portfolio_snapshots.json { "tick_index": 90, "cash": 9800000, "holdings":
+[{"ticker":"A001","qty":100,"avg_price":234.9}], "total_value": 10023500,
+"ts": "..." }
+llm_call_log.json { "tick_index": 90, "prompt": "...", "response": "...", "deterministic_seed":
+42, "call_number": 3 }
+results.json { "pnl": 142000, "pnl_pct": 1.42, "sharpe_ratio": 1.84, "turnover_ratio":
+0.21, "tc004_compliant": true, "tc005_compliant": true, "final_value":
+10142000, ... }
+🏆 results.json — Your Primary Deliverable
+This file is generated automatically by agent.py when the simulation completes. It contains:
+{
+"starting_value": 10000000.00,
+"final_value": 10142350.00,
+"pnl": 142350.00,
+"pnl_pct": 1.4235,
+"sharpe_ratio": 1.842819,
+"turnover_ratio": 0.2134,
+"total_ticks": 390,
+"total_orders": 147,
+"llm_calls_used": 23,
+"llm_quota": 60,
+"tc004_compliant": true,
+"tc005_compliant": true,
+"generated_at": "2026-03-14T16:31:02Z"
+}
+9. Final Judging & Presentation
+After automated scoring, the top 3 teams (and any team that requests a slot) present a 5-minute demo to a panel
+of judges. The demo is worth up to 20 additional bonus points and determines final placement in the case of tied
+automated scores.
+🎤 5 Minutes + 5 Minutes Q&A | Slides Optional | Live Demo Encouraged
+Judges prefer seeing your agent run live over a slide deck.
+You will be given a terminal and browser on the presentation screen.
+Internet access is available during the presentation (not during trading).
+9.1 What Judges Are Looking For
+# Dimension Bonus What Judges Want to See
+Pts
+1 Signal & Alpha 5 pts How do you generate expected returns? Is the LLM used
+Strategy thoughtfully or just as a black box? Can you explain the logic
+behind a specific trade?
+2 Corporate Action 4 pts Walk through one corporate action event (e.g., the D002 split
+Handling or A001 earnings). Show the specific code or logic that
+handled it. Show the trade that resulted.
+3 Risk Management 4 pts Explain your portfolio construction approach. How did you
+balance return vs. risk? Show your covariance/Sharpe
+calculation. How did you enforce constraints?
+4 Code Quality & 4 pts Is the code modular and readable? Is error handling robust?
+Architecture Would the agent recover from a WebSocket drop? Is logging
+clean?
+5 Retrospective & 3 pts What went wrong? What would you change given more
+Iteration time? What was the single best decision you made? What
+was the worst?
+9.2 Suggested 5-Minute Structure
+Time Segment Content
+0:00–0:45 Hook One sentence: what was your strategy? (e.g., 'We built a
+momentum agent that front-ran the index rebalance for a 2.1
+Sharpe')
+0:45–2:00 Architecture Walk through your 4-layer design (Data → Signal → Portfolio →
+Execution). Show a diagram or the code structure.
+2:00–3:15 Key Decision Deep-dive one interesting decision: your best trade, your LLM
+prompt engineering, or your corporate action handling. Show the
+actual code + the resulting P&L impact.
+3:15–4:00 Results Show your final score breakdown (Sharpe, PnL, test case
+results). Show your portfolio value chart over the 390 ticks.
+4:00–5:00 Retro What failed? What would you do differently? What is the one
+thing you are most proud of?
+10. Rules, Constraints & Fair Play
+10.1 Hard Constraints (Disqualifying if Breached)
+🚫 These Will Disqualify Your Team
+• TC004: Never hold more than 30 distinct tickers simultaneously.
+• TC005: Total traded value / average portfolio value ≤ 30% for the full day.
+• Any external internet call from your agent sandbox during the live event.
+• Manual order submission — all orders must come from your automated agent.
+10.2 Soft Constraints (Scored)
+• Minimum position weight: if you hold a ticker, it must be ≥ 0.5% of portfolio
+• LLM calls: ≤ 60 total for the session — hard quota enforced by the proxy
+• Long-only: short selling is not permitted (qty must be ≥ 0 for all positions)
+• No fractional shares: all quantities must be whole numbers ≥ 1
+• Transaction costs: proportional fee + fixed fee per trade, applied automatically by the simulator
+10.3 Fair Play Rules
+• All teams receive the same market feed (same seed = 42), LLM model, and quota
+• The LLM proxy is rate-limited per team — you cannot borrow another team's quota
+• Seeds published after the event — your results must be reproducible
+• One allowed restart during the live event — each restart incurs a 2% Sharpe penalty
+• Do not attempt to probe or interfere with other teams' agents or the simulator
+11. Practical Advice from the Organizers
+11.1 Before the Event
+• Get comfortable with Python's json library, websockets, and httpx — you'll use them from minute 1
+• Know how to compute EWMA, log returns, and a covariance matrix in numpy — don't look this up on the
+day
+• Have your development environment (Python, pip, IDE) set up and working before arrival
+• Understand the cardinality and turnover constraint formulas — implement these first, before any alpha
+logic
+• Read this handbook in full — especially the corporate action table and the stock split alert
+11.2 On the Day
+• Arrive 30 minutes early — data hand-off and warmup start at 09:30 sharp
+• Read initial_portfolio.json and corporate_actions.json before writing a single line of trading logic
+• Build the constraint checks (cardinality, turnover) first — a disqualified agent scores zero
+• Monitor your LLM call counter — organizers will alert you at 50 calls
+• Watch the constraint feed on the leaderboard — constraint violations flash in real time
+• Use the one restart wisely — only use it if your agent has genuinely stopped trading
+11.3 Performance Tiers — Know Where You Stand
+Performance Level Focus Area
+Sharpe < 0.5, any constraint At risk of disqualification — focus on TC004/TC005
+breach compliance first
+Sharpe 0.5–1.0, constraints Foundation agent — demonstrate the basic loop works
+passing
+Sharpe 1.0–2.0, handling 3–4 Competitive — strong presentation can close the gap
+corporate actions
+Sharpe 2.0–3.0, handling all 7 Top tier — focus on LLM prompt quality and index pre-
+corporate actions positioning
+Sharpe > 3.0, TC007 bonus Exceptional — make sure your presentation storytelling
+captured matches
+🔑 The Single Most Important Thing
+Build the cardinality and turnover constraint checks first.
+A disqualified agent scores zero — it does not matter how good your Sharpe is.
+Only after TC004 and TC005 are rock-solid should you invest time in alpha generation.
+12. Frequently Asked Questions
+Question Answer
+Can I use libraries other than Yes — any open-source Python library. Include it in requirements.txt.
+cvxpy? scipy.optimize, PyPortfolioOpt, or a custom greedy optimizer all
+work.
+Can I use a language other Yes — any language that can read JSON and make HTTP calls.
+than Python? Python is strongly recommended because the starter kit is Python.
+Can I store state between Yes — your agent is a single process. Keep all state in memory or
+ticks? write to local disk.
+What if the LLM returns Wrap every /llm/query call in try/except. Fall back to default expected
+malformed JSON? returns (e.g. 0.0 per ticker) if parsing fails.
+Can we pre-compute the Yes — use fundamentals.json and the early ticks of
+covariance matrix? market_feed_full.json to initialise your covariance before tick 0.
+What happens if we miss a Your agent simply doesn't react — you lose that test case's points
+corporate event? but are not disqualified.
+Do we have to use the LLM? No — but agents that use it intelligently outperform those that don't.
+Is there a WebSocket feed or No. Market data comes from market_feed_full.json. Orders are
+orders API? simulated locally in your code. The only live endpoint is POST
+/llm/query.
+How are fills simulated? Your code applies fills at the current tick price. The starter agent
+charges 0.1% proportional fee + $1 fixed fee. See agent.py →
+apply_fill().
+Can we run the validator Yes — validate_solution.py is in your starter kit. Run it against your
+ourselves? output files at any time during the build session.
+When do seeds get Immediately after the event. You can replay your run
+published? deterministically using seed=42 and the provided feed files.
+Appendix — Quick Reference Card
+Key Numbers Key Ticks
+• Starting cash: $10,000,000 • Tick 0: CA004 — D002 3:1 split (price
+• Total tickers: 50 (A–E prefix, 10 each) ÷3)
+• Total ticks: 390 (09:30–16:29 UTC) • Tick 45: CA002 — B003 special dividend
+$1.20
+• Max holdings: 30 (hard — disqualifying)
+• Tick 90: CA001 — A001 earnings beat
+• Max turnover: 30% of avg portfolio
++18%
+(disqualifying)
+• Tick 150: CA003 — C005 CEO
+• LLM call quota: 60 per team per session
+resignation
+• Min position weight: 0.5% if held
+• Tick 200: CA005 — E007 M&A rumour
+• Random seed: 42 (deterministic replay)
++14.2%
+• Restart penalty: 2% off final Sharpe
+• Tick 280: CA006 — B008 regulatory fine
+• Sharpe for full 60 pts: ≥ 3.0
+$340M
+• PnL for full 20 pts: ≥ $500,000
+• Tick 370: CA007 — A005/B001 index
+rebalance
+Your Data Files
+• market_feed_full.json — full 390-tick
+feed
+• initial_portfolio.json — starting state
+($10M)
+• corporate_actions.json — all 7 events
+• fundamentals.json — static ticker data
+📞 On the Day — Who to Contact
+Technical issues (API down, WebSocket errors): find any organizer in black BlackRock T-Shirts
+Scoring / rule questions: find any organizer in black BlackRock T-Shirts
+LLM quota reset requests: organizers can grant +10 calls once per team (rare — justify the need)
+Appendix B
+Financial Concepts & Formulas
+Every formula used in Hackathon@IITD 2026 — from first principles
+📖 How to Use This Appendix
+Read through once before you start coding to build intuition.
+Use it as a reference during development — every term in the API, scoring formula, and test cases is
+defined here.
+Formulas are written in Python-style pseudocode wherever possible. No prior finance knowledge is
+assumed.
+B.1 Return — What Did the Investment Earn?
+A return measures how much an investment gained or lost relative to its starting value. It is always expressed as
+a percentage or decimal fraction.
+B.1.1 Simple Return
+The simplest measure: how much did the price change between two ticks?
+📐 Formula — Simple Return (r)
+r_t = (P_t - P_{t-1}) / P_{t-1}
+Where: P_t = price at current tick t
+P_{t-1} = price at previous tick (t-1)
+r_t = return over that one tick
+Example:
+A001 was $234.69 at tick 0 and $236.59 at tick 5.
+r = (236.59 - 234.69) / 234.69 = 0.0081 → +0.81% over 5 ticks
+B.1.2 Log Return (Preferred in Finance)
+Log returns (continuously compounded returns) are preferred in quantitative finance because they are additive
+over time — you can sum them across ticks to get the total return over a period.
+📐 Formula — Log Return
+log_r_t = ln( P_t / P_{t-1} )
+Key property: sum of log returns = total log return
+total_return = sum(log_r_1, log_r_2, ..., log_r_N)
+Example:
+log_r = ln(236.59 / 234.69) = ln(1.0081) ≈ 0.00807
+≈ very close to simple return for small moves (< 5%)
+In code (agent.py):
+import math
+log_ret = math.log(prices[t] / prices[t-1])
+B.2 Expected Return — What Do We Predict?
+The expected return is your prediction of how much an asset will return over the next period. It is an input to
+portfolio optimisation. Different teams compute this differently — that is where alpha comes from.
+B.2.1 Historical Mean (Simple Baseline)
+📐 Formula — Expected Return from History
+mu_i = (1/N) * sum(r_{i,t} for t in 1..N)
+Where: mu_i = expected return for asset i
+N = number of past ticks used
+r_{i,t} = return of asset i at tick t
+In code:
+import numpy as np
+mu = np.mean(log_returns[-N:])
+B.2.2 EWMA — Exponentially Weighted Moving Average
+A plain average treats all past ticks equally. EWMA gives more weight to recent observations — much better for
+fast-moving intraday data like the hackathon feed.
+📐 Formula — EWMA Expected Return
+mu_t = lambda * r_t + (1 - lambda) * mu_{t-1}
+Where: lambda = decay factor (0.94 is standard in finance)
+r_t = most recent return
+mu_{t-1} = previous EWMA estimate
+Intuition: lambda=0.94 means a return from 12 ticks ago
+counts roughly half as much as the latest return.
+In code (agent.py — compute_expected_returns):
+ewma = lambda * r_new + (1 - lambda) * ewma_prev
+Hackathon tip: the /llm/query endpoint returns expected returns
+based on recent ticks. Blend LLM output with your own EWMA.
+B.3 Variance & Standard Deviation — Measuring Risk
+In finance, risk = variability of returns. An asset that moves 5% up or down every tick is riskier than one that
+moves 0.1%. Variance and standard deviation (volatility) measure this variability.
+📐 Formula — Variance and Standard Deviation
+var = (1/N) * sum( (r_t - mu)^2 for t in 1..N )
+sigma = sqrt(var) ← standard deviation (volatility)
+Where: mu = mean (expected) return
+r_t = return at tick t
+sigma = 'volatility' — the standard term in finance
+Example interpretation:
+sigma = 0.02 → returns typically deviate ±2% per tick
+Higher sigma = more risk = harder to predict
+In code:
+import numpy as np
+sigma = np.std(log_returns)
+💡 Sector Volatility Guide (this hackathon)
+Sector Avg Beta Relative Risk Implication
+Tech (A) 1.28 Highest More volatile — higher potential
+Sharpe if signal is correct
+Energy (D) 1.05 High Volatile — good for momentum
+plays around CA events
+Finance (B) 0.92 Medium ESG event risk (CA002, CA006)
+Consumer 0.87 Medium Lower volatility — M&A rumour
+(E) (CA005) is the key event
+Healthcare 0.74 Lowest Useful variance reducer — holds
+(C) up in market-wide shocks
+B.4 Covariance & Correlation — How Assets Move Together
+Covariance measures whether two assets tend to move in the same direction at the same time. This is crucial for
+diversification: if all your assets crash together, holding 30 of them gives you no protection.
+📐 Formula — Covariance and Correlation
+cov(i,j) = (1/N) * sum( (r_{i,t} - mu_i) * (r_{j,t} - mu_j) )
+correlation(i,j) = cov(i,j) / (sigma_i * sigma_j)
+Range of correlation: -1.0 to +1.0
++1.0 = perfect positive correlation (always move together)
+0.0 = no relationship
+-1.0 = perfect negative correlation (always move opposite)
+In code (optimizer.py):
+import numpy as np
+Sigma = np.cov(returns_matrix) # returns_matrix: shape (n_tickers, T)
+Diversification tip:
+Holding assets with low correlation reduces portfolio risk
+even if individual assets are volatile.
+Example: Tech (A) + Healthcare (C) = low correlation pair.
+B.5 Sharpe Ratio — The Primary Scoring Metric
+The Sharpe Ratio is the single most important number in this hackathon. It answers: how much return did you
+earn per unit of risk taken? A higher Sharpe means you were a smarter risk-taker, not just a luckier one.
+📐 Formula — Sharpe Ratio
+Sharpe = ( E[R_p] - R_f ) / sigma_p
+Where: E[R_p] = expected (mean) return of your portfolio
+R_f = risk-free rate (set to 0 in this hackathon)
+sigma_p = standard deviation of your portfolio returns
+Simplified (R_f = 0 here):
+Sharpe = mean(portfolio_returns) / std(portfolio_returns)
+Annualised version (for industry comparison):
+Sharpe_annual = Sharpe_per_tick * sqrt(252 * 390)
+(252 trading days × 390 ticks per day)
+In code:
+import numpy as np
+returns = np.diff(np.log(portfolio_values))
+sharpe = np.mean(returns) / np.std(returns)
+Sharpe Range What It Means Hackathon Context
+< 0 You lost money after adjusting Strategy is losing — something is wrong
+for risk
+0 – 0.5 Marginally positive but poor Barely better than holding cash
+risk-adjusted return
+0.5 – 1.0 Acceptable; most passive Functional agent; needs improvement
+funds land here
+1.0 – 2.0 Good; active traders aim for Competitive hackathon entry
+this range
+2.0 – 3.0 Excellent; top hedge funds Top hackathon tier; strong presentation material
+average ~1.5–2.0
+> 3.0 Exceptional; very rare in real Full 60 primary points; maximum scoring
+markets
+⚠️ Common Sharpe Mistakes
+• Making one big winning trade — Sharpe rewards consistency, not a single lucky spike. A
+portfolio that makes 0.1% profit every tick beats one that gains 5% then loses 4.9%.
+• Holding cash all day — sigma is near zero but so is the return. Sharpe stays near 0.
+• Churning (excessive trading) — transaction costs erode returns while sigma stays high. This
+is exactly why TC005 (turnover limit) exists.
+B.6 Portfolio Weights — How Much to Hold of Each Asset
+A portfolio weight is the fraction of your total portfolio value allocated to a given asset. Weights must always sum
+to 1.0 (100%). This hackathon is long-only, so all weights must be ≥ 0.
+📐 Formula — Portfolio Weights
+w_i = value_in_asset_i / total_portfolio_value
+Constraints (always true in this hackathon):
+sum(w_i for all i) = 1.0 # fully invested
+w_i >= 0 # long-only
+w_i >= 0.005 if held # 0.5% minimum position
+count(w_i > 0) <= 30 # max 30 assets [TC004]
+Example ($10M portfolio, 3 assets):
+A001: $4,000,000 → w = 0.40
+B003: $3,000,000 → w = 0.30
+C007: $3,000,000 → w = 0.30
+Cash: $0 → w = 0.00
+Total: 1.00 ✓
+Converting weight to share quantity:
+qty_i = floor( w_i * portfolio_value / price_i )
+(floor because fractional shares are not permitted)
+B.7 Mean-Variance Optimisation (MVO) — The Optimizer
+Mean-Variance Optimisation (Markowitz, 1952) finds the portfolio weights that maximise expected return for a
+given level of risk. It is the mathematical engine inside optimizer.py.
+B.7.1 The Objective Function
+📐 Formula — MVO Objective
+Maximise: w^T * mu - gamma * w^T * Sigma * w
+Where: w = weight vector (length 50, one per asset)
+mu = expected returns vector (length 50)
+Sigma = covariance matrix (50 × 50)
+gamma = risk aversion parameter (e.g. 1.0)
+w^T = w transposed (row vector)
+The two terms:
+w^T * mu = portfolio expected return (maximise)
+gamma * w^T * Sigma * w = portfolio variance × gamma (penalise)
+gamma controls the tradeoff:
+gamma = 0 → only care about returns, ignore risk
+gamma = 10 → very risk-averse; prefers lower variance
+gamma = 1 → balanced starting point (default in optimizer.py)
+B.7.2 All Constraints Applied in This Hackathon
+📐 Formula — MVO Constraints
+Subject to:
+sum(w) == 1.0 # fully invested
+w_i >= 0 # long-only
+w_i >= 0.005 # min 0.5% if selected
+count(w_i > 0) <= 30 # max 30 assets [TC004]
+sum(|w_i - w_prev_i|) <= 0.30 # max 30% turnover [TC005]
+In code (optimizer.py, using cvxpy):
+import cvxpy as cp
+w = cp.Variable(n, nonneg=True)
+objective = cp.Maximize(mu @ w - gamma * cp.quad_form(w, Sigma))
+constraints = [
+cp.sum(w) == 1,
+w <= 0.15, # max single position
+cp.sum(cp.abs(w - w_prev)) <= 0.30, # turnover cap
+]
+prob = cp.Problem(objective, constraints)
+prob.solve(solver=cp.OSQP)
+💡 Intuition — The Efficient Frontier
+Imagine plotting every possible portfolio on a graph:
+• X-axis = portfolio standard deviation (risk)
+• Y-axis = portfolio expected return
+The Efficient Frontier is the upper-left curve — portfolios that give the highest return for each level of
+risk. MVO finds the point on this frontier that matches your risk aversion (gamma).
+The Sharpe Ratio is maximised at the tangency point on this frontier. That is the portfolio you
+are trying to find.
+B.8 Transaction Costs — The Hidden Drag on Returns
+Every time you buy or sell, the simulator charges a fee. Transaction costs are the enemy of high-frequency
+trading: if you trade too often, fees eat your profits even if every individual trade is correct.
+📐 Formula — Transaction Cost per Trade
+cost = (proportional_fee * trade_value) + fixed_fee
+Where: trade_value = qty * exec_price
+proportional_fee = e.g. 0.001 (0.1% of trade value)
+fixed_fee = e.g. $1.00 per order
+Example: Buy 100 shares of A001 at $235.10
+trade_value = 100 * 235.10 = $23,510
+proportional fee = 0.001 * 23,510 = $23.51
+fixed fee = $1.00
+total cost = $24.51
+Break-even price:
+need price > 235.10 * (1 + 24.51/23,510) = $235.35
+(just to break even on this single trade)
+The execution callback includes a 'fees' field for your records.
+⚠️ Why Transaction Costs Matter More Than You Think
+If you trade the full $10M portfolio every tick (390 ticks) at 0.1% cost:
+cost per tick = $10,000,000 * 0.001 = $10,000
+total cost = $10,000 * 390 = $3,900,000 ← lost 39% of capital
+The 30% daily turnover limit (TC005) exists precisely to prevent this.
+Rule of thumb: only trade if expected price move > 2× the proportional fee.
+B.9 Portfolio Turnover — How Much Are You Trading?
+Turnover measures how actively you are trading relative to the size of your portfolio. The hackathon caps turnover
+at 30% per day — breaching this is an automatic disqualification (TC005).
+📐 Formula — Daily Turnover Ratio
+turnover = sum( |buy_value_k| + |sell_value_k| ) / avg_portfolio_value
+Where the sum is over ALL trades during the full session.
+Important: both the BUY leg and SELL leg are counted.
+Selling $1M of A001 and buying $1M of B003
+= $2M towards the numerator, not $1M.
+Example:
+Total traded (buys + sells) = $2,500,000
+Average portfolio value = $10,200,000
+Turnover = 2,500,000 / 10,200,000 = 24.5% ✓ (under 30%)
+In code (agent.py):
+turnover = portfolio.traded_value / portfolio.avg_portfolio
+if turnover >= MAX_TURNOVER: stop_trading()
+B.10 Beta (β) — Sensitivity to the Overall Market
+Beta measures how much an asset moves relative to the overall market. A beta of 1.5 means the asset moves
+1.5% for every 1% move in the market index. It is a measure of systematic risk — the risk you cannot diversify
+away.
+📐 Formula — Beta
+beta = cov(r_asset, r_market) / var(r_market)
+Interpretation:
+beta < 1.0 → less volatile than market (e.g. Healthcare C: 0.74)
+beta = 1.0 → moves exactly with market
+beta > 1.0 → more volatile than market (e.g. Tech A: 1.28)
+beta < 0 → moves opposite to market (rare; natural hedge)
+In this hackathon:
+Beta values are provided in fundamentals.json for all 50 tickers.
+High-beta assets (A-prefix Tech) offer more upside but more risk.
+Low-beta assets (C-prefix Healthcare) stabilise your portfolio.
+A balanced high/low beta mix improves Sharpe.
+B.11 Stock Split — More Shares, Same Value
+A stock split increases the number of shares outstanding while proportionally reducing the price per share. The
+total market value of the company does not change. This is the most critical event to handle correctly — CA004 at
+tick 0.
+📐 Formula — Stock Split Adjustment (CA004: D002 3-for-1)
+new_price = old_price / split_ratio
+new_qty = old_qty * split_ratio
+(Total value is preserved: new_price * new_qty = old_price * old_qty)
+D002 example:
+old_price = $263.51
+split_ratio = 3
+new_price = 263.51 / 3 = $87.84 ← correct open price at tick 0
+If you held 100 shares before the split, you now hold 300.
+Value: 100 * $263.51 = $26,351 = 300 * $87.84 ✓
+What a naive agent gets wrong:
+sees: (87.84 - 263.51) / 263.51 = -66.7% ← looks like a crash!
+sells D002 → WRONG → TC001 test case fail
+Fix — in agent.py (handle_corporate_actions):
+if ca['type'] == 'STOCK_SPLIT':
+price_history[ticker] = [p * ratio for p in price_history[ticker]]
+B.12 Dividend Yield — Income from Holding a Stock
+When a company pays a dividend it distributes a portion of profits to shareholders. The dividend yield expresses
+this payment as a percentage of the stock's current price. CA002 (B003 special dividend) is the relevant event.
+📐 Formula — Dividend Yield
+div_yield = Annual Dividend Per Share / Stock Price * 100%
+Example — CA002 (B003 special dividend):
+B003 price before announcement ≈ $114.80
+Special dividend = $1.20 per share
+Yield (one-time) = 1.20 / 114.80 = 1.045%
+Why the price rises after dividend announcement:
+Investors who buy before the ex-date receive the dividend.
+Extra demand pushes the price up (+2.1% on announcement).
+Ex-date rule:
+You must BUY the stock before the ex-date to receive the dividend.
+Smart agents buy B003 before tick 45 and benefit from the price move.
+B.13 Momentum — Trends That Persist
+Momentum is the empirical observation that assets which have recently risen tend to keep rising for a short
+period, and assets that have fallen tend to keep falling. It is one of the most reliable short-term return predictors.
+📐 Formula — N-Tick Momentum Signal
+momentum_i = (P_{i,t} - P_{i,t-N}) / P_{i,t-N}
+Where: P_{i,t} = current price of asset i
+P_{i,t-N} = price of asset i N ticks ago
+N = lookback window (e.g. 10 ticks)
+Interpretation:
+momentum > 0 → asset has been rising → positive expected return
+momentum < 0 → asset has been falling → negative expected return
+In code (agent.py — momentum_signal):
+def momentum_signal(prices, N=10):
+return (prices[-1] - prices[-N]) / prices[-N]
+Hackathon relevance:
+CA001 (A001 earnings beat at tick 90) creates a strong positive
+momentum signal. Expected agent behaviour: buy A001 within 5 ticks.
+A momentum-aware agent detects this from price + volume alone.
+B.14 ESG Score — Non-Financial Risk Rating
+An ESG score rates a company on Environmental, Social, and Governance factors. Poor ESG scores are
+associated with regulatory risk and institutional divestment — two corporate actions in this hackathon are ESG-
+driven events.
+📐 ESG Score in This Hackathon
+Range: 0 (best — lowest risk) to 100 (worst — highest risk)
+Source: fundamentals.json — field: esg_score
+Interpretation:
+0 – 25 → Low ESG risk (preferred by institutional investors)
+26 – 50 → Moderate risk
+51 – 75 → High risk (may face regulatory action)
+76 – 100 → Very high risk (avoid or underweight)
+ESG-driven corporate actions:
+CA003 — C005 CEO resignation → governance (G) failure
+CA006 — B008 regulatory fine → governance (G) + compliance failure
+Rule: agents that hold B008 through tick 280 suffer the full -9.1%
+price impact. ESG signals in fundamentals.json are an early warning.
+B.15 Price-to-Earnings (P/E) Ratio — Valuation
+The P/E ratio compares a company's stock price to its earnings per share. It tells you how much investors are
+paying for each dollar of profit. It is one of the most widely used equity valuation metrics.
+📐 Formula — P/E Ratio
+P/E = Stock Price / Earnings Per Share (EPS)
+Example:
+A001 price = $234.69, EPS = $12.62
+P/E = 234.69 / 12.62 = 18.6x
+Interpretation:
+P/E < 15 → potentially undervalued (Finance B: avg P/E 14.7)
+P/E > 25 → growth expectations priced in (Healthcare C: avg P/E 28.1)
+In earnings-surprise events (CA001 — A001 beats EPS by 18%):
+Price rises but EPS estimate also rises → P/E compresses.
+This is why analyst upgrades follow earnings beats.
+B.16 Quick Glossary
+Term Plain English Where Used
+Return % change in price from one tick to the next Expected returns, Sharpe
+Log Return ln(P_t / P_{t-1}) — additive, preferred in EWMA, covariance, Sharpe
+finance
+Expected Return Your prediction of next-tick return for an /llm/query, MVO objective
+asset
+Volatility (σ) Standard deviation of returns — measures Sharpe denominator, MVO
+risk
+Covariance How much two assets move together Covariance matrix (Σ)
+Correlation Covariance scaled to −1..+1 range Diversification analysis
+Sharpe Ratio Return per unit of risk — primary scoring 60% of total score
+metric
+Portfolio Weight Fraction of portfolio value in each asset MVO output, order sizing
+(sum=1)
+MVO Optimiser that maximises Sharpe subject to optimizer.py / cvxpy
+constraints
+Beta (β) How much asset moves per 1% market fundamentals.json, risk
+move
+P/E Ratio Price ÷ Earnings per share; valuation fundamentals.json
+measure
+Dividend Yield Annual dividend / price; income return CA002 (B003 dividend)
+component
+ESG Score Environmental/Social/Governance risk CA003, CA006, avoid list
+(0=best)
+Momentum Recent price trend — rising assets tend to CA001 trade signal
+keep rising
+Turnover Total traded value / avg portfolio; capped at TC005 (disqualifying)
+30%
+Transaction Cost Fee per trade = proportional + fixed Erodes PnL on over-trading
+Stock Split Share count multiplied, price divided — no CA004 (D002 at tick 0)
+value change
+Tick One time-step in the simulation (1 minute 390 ticks in one day
+real-time)
+Alpha Return above what the market predicts — What you are competing on
+your edge
+EWMA Exponentially Weighted Moving Average — Expected return
+recent data weighted more
+Cardinality Number of distinct assets held at one time; TC004 (disqualifying)
+max 30
+Long-Only You can only buy, not short-sell; weights ≥ 0 Hard constraint
+PnL Total portfolio value change from start to 20% of total score
+end
+Gamma (γ) Risk aversion parameter in MVO — higher optimizer.py tunable
+= more conservative
